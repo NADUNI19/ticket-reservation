@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Reservation System</title>
+    <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+    <!-- AUTHENTICATION -->
+    <main id="authPage" class="auth-page">
+        <section class="auth-brand">
+            <div class="brand-icon">🎟</div>
+            <h1>Ticket Reservation</h1>
+            <p>Discover events. Reserve your seats. Enjoy every moment.</p>
+            <div class="brand-decoration">EVENTS · MUSIC · EXPERIENCES</div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="loginTab">Login</button>
+                    <button class="auth-tab" id="registerTab">Register</button>
+                </div>
+
+                <form id="loginForm">
+                    <h2>Welcome back!</h2>
+                    <p class="muted">Login to your account</p>
+
+                    <label for="loginUsername">Username</label>
+                    <input id="loginUsername" type="text"
+                           placeholder="Enter username" required>
+
+                    <label for="loginPassword">Password</label>
+                    <input id="loginPassword" type="password"
+                           placeholder="Enter password" required>
+
+                    <button class="primary-btn full-btn" type="submit">
+                        Login
+                    </button>
+                    <p id="loginMessage" class="message"></p>
+                    <div class="demo-section">
+    
+
+    <div class="demo-buttons">
+        <button type="button" class="demo-btn admin-demo"
+                data-demo="admin">
+            Admin 
+        </button>
+
+        <button type="button" class="demo-btn organizer-demo"
+                data-demo="organizer">
+            Organizer 
+        </button>
+
+        <button type="button" class="demo-btn customer-demo"
+                data-demo="customer">
+            Customer 
+            
+        </button>
+    </div>
+
+    <p class="demo-hint">
+        Click an account to auto-fill login details.
+    </p>
+</div>
+                </form>
+
+                <form id="registerForm" class="hidden">
+                    <h2>Create account</h2>
+                    <p class="muted">Register as a new customer</p>
+
+                    <label for="registerFullName">Full Name</label>
+                    <input id="registerFullName" type="text"
+                           placeholder="Enter full name" required>
+
+                    <label for="registerUsername">Username</label>
+                    <input id="registerUsername" type="text"
+                           placeholder="Choose a username" required>
+
+                    <label for="registerPassword">Password</label>
+                    <input id="registerPassword" type="password"
+                           placeholder="Create a password" required>
+
+                    <button class="primary-btn full-btn" type="submit">
+                        Create Account
+                    </button>
+                    <p id="registerMessage" class="message"></p>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- APPLICATION -->
+    <div id="appPage" class="app-layout hidden">
+
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span>🎟</span>
+                <div>
+                    <strong>TicketHub</strong>
+                    <small>Reservation System</small>
+                </div>
+            </div>
+
+            <div class="profile-box">
+                <div class="avatar" id="userAvatar">U</div>
+                <div>
+                    <strong id="sidebarName">User</strong>
+                    <small id="sidebarRole">CUSTOMER</small>
+                </div>
+            </div>
+
+            <nav id="sidebarNav"></nav>
+
+            <button id="logoutBtn" class="logout-btn">
+                ↪ Logout
+            </button>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h2 id="pageTitle">Dashboard</h2>
+                    <p id="pageSubtitle">Welcome to TicketHub</p>
+                </div>
+                <div class="topbar-user">
+                    <span id="topbarUser">User</span>
+                    <span class="topbar-avatar">👤</span>
+                </div>
+            </header>
+
+            <div id="content" class="content-area">
+                <div class="loading">Loading...</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- EVENT MODAL -->
+    <div id="eventModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-heading">
+                <h2 id="eventModalTitle">Create Event</h2>
+                <button class="close-btn" id="closeEventModal">×</button>
+            </div>
+
+            <form id="eventForm">
+                <input type="hidden" id="eventId">
+
+                <label for="eventName">Event Name</label>
+                <input id="eventName" type="text" required>
+
+                <label for="eventVenue">Venue</label>
+                <input id="eventVenue" type="text" required>
+
+                <label for="eventDate">Date and Time</label>
+                <input id="eventDate" type="datetime-local" required>
+
+                <label for="eventSeats">Total Seats</label>
+                <input id="eventSeats" type="number" min="1" required>
+
+                <label for="eventPrice">Ticket Price (LKR)</label>
+                <input id="eventPrice" type="number" min="0"
+                       step="0.01" required>
+
+                <button class="primary-btn full-btn" type="submit">
+                    Save Event
+                </button>
+                <p id="eventMessage" class="message"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- RESERVATION MODAL -->
+    <div id="bookingModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-heading">
+                <h2>Book Tickets</h2>
+                <button class="close-btn" id="closeBookingModal">×</button>
+            </div>
+
+            <form id="bookingForm">
+                <input type="hidden" id="bookingEventId">
+
+                <p id="bookingEventName" class="booking-event-name"></p>
+
+                <label for="bookingSeats">Number of Seats (1–10)</label>
+                <input id="bookingSeats" type="number"
+                       min="1" max="10" value="1" required>
+
+                <button class="primary-btn full-btn" type="submit">
+                    Confirm Reservation
+                </button>
+                <p id="bookingMessage" class="message"></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/assets/app.js"></script>
+</body>
+</html>

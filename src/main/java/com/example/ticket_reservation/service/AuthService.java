@@ -7,7 +7,9 @@ import com.example.ticket_reservation.dto.*;
 import com.example.ticket_reservation.exception.ApiException;
 import com.example.ticket_reservation.model.AppUser;
 import com.example.ticket_reservation.model.Role;
+import com.example.ticket_reservation.model.ReservationStatus;
 import com.example.ticket_reservation.repository.UserRepository;
+import com.example.ticket_reservation.repository.ReservationRepository;
 import com.example.ticket_reservation.security.JwtService;
 
 import org.springframework.http.HttpStatus;
@@ -22,17 +24,20 @@ import org.springframework.stereotype.Service;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final ReservationRepository reservationRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
     public AuthService(
             UserRepository userRepository,
+            ReservationRepository reservationRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
             JwtService jwtService) {
 
         this.userRepository = userRepository;
+        this.reservationRepository = reservationRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
@@ -116,6 +121,84 @@ public class AuthService {
             .toList();
     }
 
+    // ADMIN: Update user
+    public UserResponse updateUser(
+            String userId,
+            UserUpdateRequest request) {
+
+        AppUser user = userRepository.findById(userId)
+            .orElseThrow(() -> new ApiException(
+                HttpStatus.NOT_FOUND,
+                "User not found"
+            ));
+
+        if (request.getFullName() != null
+                && !request.getFullName().isBlank()) {
+            user.setFullName(request.getFullName());
+        }
+
+        if (request.getRole() != null
+                && !request.getRole().isBlank()) {
+            try {
+                user.setRole(Role.valueOf(
+                    request.getRole().trim().toUpperCase()
+                ));
+            } catch (IllegalArgumentException ex) {
+                throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid role"
+                );
+            }
+        }
+
+        if (request.getPassword() != null
+                && !request.getPassword().isBlank()) {
+            user.setPassword(
+                passwordEncoder.encode(request.getPassword())
+            );
+        }
+
+        return toUserResponse(userRepository.save(user));
+    }
+
+    // ADMIN: Delete user with safety checks
+    public void deleteUser(
+            String userId,
+            String currentUsername) {
+
+        AppUser user = userRepository.findById(userId)
+            .orElseThrow(() -> new ApiException(
+                HttpStatus.NOT_FOUND,
+                "User not found"
+            ));
+
+        // Prevent admin from deleting own account
+        if (user.getUsername().equals(currentUsername)) {
+            throw new ApiException(
+                HttpStatus.CONFLICT,
+                "You cannot delete your own account"
+            );
+        }
+
+        // Prevent deletion if confirmed reservations exist
+        boolean hasReservations =
+            reservationRepository
+                .existsByCustomerUsernameAndStatus(
+                    user.getUsername(),
+                    ReservationStatus.CONFIRMED
+                );
+                
+
+        if (hasReservations) {
+            throw new ApiException(
+                HttpStatus.CONFLICT,
+                "Cannot delete user with confirmed reservations"
+            );
+        }
+
+        userRepository.delete(user);
+    }
+
     private UserResponse toUserResponse(AppUser user) {
 
         return new UserResponse(
@@ -124,5 +207,7 @@ public class AuthService {
             user.getFullName(),
             user.getRole()
         );
+        
     }
+    
 }

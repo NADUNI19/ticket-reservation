@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import com.example.ticket_reservation.model.Reservation;
+import com.example.ticket_reservation.model.ReservationStatus;
 
 public interface ReservationRepository
         extends MongoRepository<Reservation, String> {
@@ -23,6 +24,10 @@ public interface ReservationRepository
             String eventId,
             com.example.ticket_reservation.model.ReservationStatus status
     );
+    boolean existsByCustomerUsernameAndStatus(
+        String customerUsername,
+        ReservationStatus status
+);
 
     boolean existsByEventId(String eventId);
 }
